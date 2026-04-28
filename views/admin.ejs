@@ -1,0 +1,828 @@
+<%- include('partials/header') %>
+
+<div class="hero">
+    <h1><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h1>
+    <p>Manage your events, track performance, and engage with your community</p>
+    <div class="admin-welcome">
+        <div class="welcome-card">
+            <i class="fas fa-sun"></i>
+            <div class="welcome-content">
+                <h3>Welcome back, Admin! 👋</h3>
+                <p>Today is <%= new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %></p>
+                <div class="quick-stats">
+                    <span class="stat-badge"><i class="fas fa-fire"></i> Active: <%= typeof events !== 'undefined' ? events.length : 0 %> events</span>
+                    <span class="stat-badge"><i class="fas fa-users"></i> Engaged: <%= typeof registrations !== 'undefined' ? registrations.length : 0 %> users</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+        <!-- Dashboard Stats -->
+        <div class="dashboard-stats">
+            <div class="stat-card fade-in">
+                <div class="stat-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="stat-info">
+                    <h3><%= messages.length %></h3>
+                    <p>Total Messages</p>
+                </div>
+            </div>
+            <div class="stat-card fade-in">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-info">
+                    <h3><%= typeof events !== 'undefined' ? events.length : 0 %></h3>
+                    <p>Active Events</p>
+                </div>
+            </div>
+            <div class="stat-card fade-in">
+                <div class="stat-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <div class="stat-info">
+                    <h3><%= typeof registrations !== 'undefined' ? registrations.length : 0 %></h3>
+                    <p>Total Registrations</p>
+                </div>
+            </div>
+            <div class="stat-card fade-in">
+                <div class="stat-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="stat-info">
+                    <h3><%= typeof messages !== 'undefined' ? messages.length : 0 %></h3>
+                    <p>Total Messages</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Events Management -->
+        <div class="events-management-section">
+            <h2 class="section-title"><i class="fas fa-calendar-alt"></i> Manage Events</h2>
+            <% if(typeof events !== 'undefined' && events.length > 0){ %>
+            <div class="events-table-wrapper">
+                <table class="events-table">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Date</th>
+                            <th>Venue</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% events.forEach((ev, idx) => { const eid = ev.id || idx; %>
+                        <tr>
+                            <td><strong><%= ev.name %></strong></td>
+                            <td><%= ev.date %></td>
+                            <td><%= ev.venue %></td>
+                            <td class="actions-cell">
+                                <a href="/edit-event/<%= eid %>" class="btn btn-small btn-edit"><i class="fas fa-edit"></i> Edit</a>
+                                <form action="/delete-event/<%= eid %>" method="POST" style="display:inline;" onsubmit="return confirm('Delete this event?');">
+                                    <button type="submit" class="btn btn-small btn-delete"><i class="fas fa-trash"></i> Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+            <% } else { %>
+            <p class="no-events-msg">No events yet. <a href="/add-event">Create your first event</a></p>
+            <% } %>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h2 class="section-title"><i class="fas fa-bolt"></i> Quick Actions</h2>
+            <div class="actions-grid">
+                <a href="/add-event" class="action-card fade-in">
+                    <div class="action-icon">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <h3>Create Event</h3>
+                    <p>Add a new event to the calendar</p>
+                </a>
+                <a href="/registrations" class="action-card fade-in">
+                    <div class="action-icon">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <h3>View Registrations</h3>
+                    <p>Manage event registrations</p>
+                </a>
+                <a href="#messages" class="action-card fade-in">
+                    <div class="action-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <h3>Messages</h3>
+                    <p><%= typeof messages !== 'undefined' ? messages.length : 0 %> messages</p>
+                </a>
+                <a href="#" class="action-card fade-in">
+                    <div class="action-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <h3>Settings</h3>
+                    <p>Configure platform settings</p>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Messages Section -->
+        <div id="messages" class="messages-section">
+            <h2 class="section-title"><i class="fas fa-inbox"></i> Recent Messages</h2>
+            <div class="messages-grid">
+                <% (typeof messages !== 'undefined' ? messages : []).forEach((msg, index) => { %>
+                    <div class="message-card fade-in" style="animation-delay: <%= index * 0.1 %>s">
+                        <div class="message-header">
+                            <div class="sender-info">
+                                <div class="sender-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="sender-details">
+                                    <h4><%= msg.name %></h4>
+                                    <p><%= msg.email %></p>
+                                </div>
+                            </div>
+                            <div class="message-time">
+                                <i class="fas fa-clock"></i>
+                                <%= new Date().toLocaleDateString() %>
+                            </div>
+                        </div>
+                        <div class="message-content">
+                            <p><%= msg.message %></p>
+                        </div>
+                        <div class="message-actions">
+                            <button class="btn btn-small" onclick="replyToMessage('<%= msg.email %>', '<%= msg.name %>')">
+                                <i class="fas fa-reply"></i> Reply
+                            </button>
+                            <button class="btn btn-small btn-secondary" onclick="archiveMessage(<%= index %>)">
+                                <i class="fas fa-archive"></i> Archive
+                            </button>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+        
+        <!-- Analytics Preview -->
+        <div class="analytics-section">
+            <h2 class="section-title"><i class="fas fa-chart-bar"></i> Analytics Overview</h2>
+            <div class="analytics-grid">
+                <div class="analytics-card fade-in">
+                    <h3><i class="fas fa-calendar-alt"></i> Event Performance</h3>
+                    <div class="chart-placeholder">
+                        <p>Events this month: <strong><%= typeof events !== 'undefined' ? events.length : 0 %></strong></p>
+                        <p>Average attendance: <strong>85%</strong></p>
+                        <p>Popular category: <strong>Technical</strong></p>
+                    </div>
+                </div>
+                <div class="analytics-card fade-in">
+                    <h3><i class="fas fa-user-friends"></i> User Engagement</h3>
+                    <div class="chart-placeholder">
+                        <p>Total registrations: <strong><%= typeof registrations !== 'undefined' ? registrations.length : 0 %></strong></p>
+                        <p>Total messages: <strong><%= typeof messages !== 'undefined' ? messages.length : 0 %></strong></p>
+                        <p>Events with registrations: <strong><%= typeof registrations !== 'undefined' && registrations.length > 0 ? new Set(registrations.map(r => r.event)).size : 0 %></strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+
+<script>
+    // Reply to message
+    function replyToMessage(email, name) {
+        const subject = encodeURIComponent('Re: Your message to College Events');
+        const body = encodeURIComponent(`Dear ${name},\n\nThank you for contacting us. We have received your message and will respond shortly.\n\nBest regards,\nCollege Events Team`);
+        window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+    }
+    
+    // Archive message
+    function archiveMessage(index) {
+        if (confirm('Are you sure you want to archive this message?')) {
+            // In a real application, this would make an API call
+            const messageCard = document.querySelectorAll('.message-card')[index];
+            messageCard.style.opacity = '0.5';
+            messageCard.style.pointerEvents = 'none';
+            setTimeout(() => {
+                messageCard.style.display = 'none';
+            }, 300);
+        }
+    }
+    
+    // Smooth scroll to sections
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    });
+    
+    // Add hover effects
+    document.querySelectorAll('.message-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+    
+    // Registration functions
+    function viewRegistrationDetails(id) {
+        alert('Viewing details for registration ID: ' + id);
+    }
+    
+    function contactParticipant(email) {
+        if (email) {
+            window.location.href = 'mailto:' + email;
+        } else {
+            alert('No email address available for this participant');
+        }
+    }
+    
+    // Add hover effects to registration cards
+    document.querySelectorAll('.registration-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+    
+    // Add hover effects to activity items
+    document.querySelectorAll('.activity-item').forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateX(5px)';
+        });
+        
+        item.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateX(0)';
+        });
+    });
+</script>
+
+<%
+// Helper function to format time ago
+function getTimeAgo(date) {
+    const seconds = Math.floor((new Date() - date) / 1000);
+    
+    let interval = seconds / 31536000;
+    if (interval > 1) return Math.floor(interval) + " years ago";
+    
+    interval = seconds / 2592000;
+    if (interval > 1) return Math.floor(interval) + " months ago";
+    
+    interval = seconds / 86400;
+    if (interval > 1) return Math.floor(interval) + " days ago";
+    
+    interval = seconds / 3600;
+    if (interval > 1) return Math.floor(interval) + " hours ago";
+    
+    interval = seconds / 60;
+    if (interval > 1) return Math.floor(interval) + " minutes ago";
+    
+    return "Just now";
+}
+%>
+
+<style>
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.stat-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    padding: 2rem;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--accent-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.stat-info h3 {
+    font-size: 2rem;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.stat-info p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 3rem;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.action-card {
+    background: var(--card-bg);
+    padding: 2rem;
+    border-radius: 20px;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    display: block;
+}
+
+.action-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    text-decoration: none;
+    color: inherit;
+}
+
+.action-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 1.5rem;
+    background: var(--accent-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: white;
+}
+
+.action-card h3 {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: #667eea;
+}
+
+.action-card p {
+    color: #666;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.messages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.message-card {
+    background: var(--card-bg);
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid rgba(102, 126, 234, 0.2);
+}
+
+.sender-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.sender-avatar {
+    width: 50px;
+    height: 50px;
+    background: var(--accent-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.sender-details h4 {
+    margin: 0;
+    color: #667eea;
+    font-size: 1.1rem;
+}
+
+.sender-details p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.message-time {
+    background: var(--accent-gradient);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.message-content {
+    margin: 1rem 0;
+}
+
+.message-content p {
+    color: #666;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.message-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.btn-small {
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.analytics-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    padding: 2rem;
+    border-radius: 20px;
+    color: var(--text-primary);
+}
+
+.analytics-card h3 {
+    margin-bottom: 1.5rem;
+    color: var(--text-primary);
+    font-size: 1.3rem;
+}
+
+.chart-placeholder {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    border-radius: 15px;
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+}
+
+.chart-placeholder p {
+    margin: 0.5rem 0;
+    color: var(--text-secondary);
+}
+
+.chart-placeholder strong {
+    color: #4facfe;
+    font-weight: 600;
+}
+
+.empty-state {
+    text-align: center;
+    margin: 3rem 0;
+}
+
+.empty-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1.5rem;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: #4facfe;
+}
+
+.empty-state h3 {
+    color: var(black);
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    color: var(rgb(0, 0, 0));
+    margin-bottom: 2rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Welcome Section Styles */
+.admin-welcome {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: center;
+}
+
+.welcome-card {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    backdrop-filter: blur(20px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 25px;
+    padding: 2rem 3rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    animation: float 3s ease-in-out infinite;
+    max-width: 600px;
+}
+
+.welcome-card i {
+    font-size: 3rem;
+    color: #ffd700;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.welcome-content h3 {
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.welcome-content p {
+    color: var(--text-secondary);
+    margin: 0 0 1rem 0;
+    font-size: 0.95rem;
+}
+
+.quick-stats {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.stat-badge {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.stat-badge:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.stat-badge i {
+    color: #ffd700;
+}
+
+/* Enhanced Animations */
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+/* Enhanced Stat Cards */
+.stat-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: rotate(45deg);
+    transition: all 0.6s ease;
+    opacity: 0;
+}
+
+.stat-card:hover::before {
+    animation: shimmer 0.6s ease;
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%) translateY(-100%) rotate(45deg);
+        opacity: 0;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(100%) translateY(100%) rotate(45deg);
+        opacity: 0;
+    }
+}
+
+/* Enhanced Action Cards */
+.action-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.action-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.action-card:hover::after {
+    left: 100%;
+}
+
+/* Enhanced Message Cards */
+.message-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.message-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent-gradient);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.message-card:hover::before {
+    transform: scaleX(1);
+}
+
+/* Loading Animation */
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-top: 4px solid var(--accent-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 2rem auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+    .events-table-wrapper {
+        margin: 0 -1rem;
+        border-radius: 0;
+    }
+    
+    .events-table th, .events-table td {
+        padding: 0.75rem;
+        font-size: 0.9rem;
+    }
+    
+    .actions-cell {
+        flex-direction: column;
+    }
+    
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .actions-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .messages-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .message-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .message-actions {
+        flex-direction: column;
+    }
+    
+    .analytics-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+/* Events management table */
+.events-management-section { margin-bottom: 3rem; }
+.events-table-wrapper {
+    overflow-x: auto;
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 1rem;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+.events-table { width: 100%; border-collapse: collapse; }
+.events-table th, .events-table td { padding: 1rem; text-align: left; border-bottom: 1px solid rgba(0,0,0,0.1); }
+.events-table th { color: #667eea; font-weight: 600; }
+.events-table td { color: #333; }
+.actions-cell { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.btn-edit { background: #4facfe; color: white; border: none; cursor: pointer; padding: 0.5rem 1rem; border-radius: 8px; }
+.btn-delete { background: #f5576c; color: white; border: none; cursor: pointer; padding: 0.5rem 1rem; border-radius: 8px; }
+.no-events-msg { text-align: center; padding: 2rem; color: #666; }
+.no-events-msg a { color: #4facfe; }
+</style>
+
+<%- include('partials/footer') %>

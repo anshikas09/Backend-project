@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Event System</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+    <a href="/" class="nav-brand"><i class="fas fa-graduation-cap"></i> College Events</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+        <i class="fas fa-bars"></i>
+    </button>
+    <ul class="nav-menu" id="navMenu">
+        <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="/signup"><i class="fas fa-user-plus"></i> Signup</a></li>
+        <% if (typeof user !== 'undefined' && user) { %>
+        <li>
+            <a href="/logout" style="display: flex; align-items: center; gap: 8px;">
+                <% if (user.profilePic) { %>
+                    <img src="<%= user.profilePic %>" alt="Profile" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
+                <% } else { %>
+                    <i class="fas fa-sign-out-alt"></i>
+                <% } %>
+                Logout (<%= user.name %>)
+            </a>
+        </li>
+        <% } else { %>
+        <li><a href="/login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+        <% } %>
+        <li><a href="/about"><i class="fas fa-info-circle"></i> About</a></li>
+        <li><a href="/contact"><i class="fas fa-envelope"></i> Contact</a></li>
+        <% if (typeof admin !== 'undefined' && admin) { %>
+        <li class="dropdown">
+            <a href="#"><i class="fas fa-shield-alt"></i> Admin (<%= admin.name %>) <i class="fas fa-chevron-down"></i></a>
+            <ul>
+                <li><a href="/admin"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="/registrations"><i class="fas fa-list"></i> Registrations</a></li>
+                <li><a href="/add-event"><i class="fas fa-plus-circle"></i> Add Event</a></li>
+                <li><a href="/messages"><i class="fas fa-inbox"></i> Messages</a></li>
+                <li><a href="/admin/logout"><i class="fas fa-sign-out-alt"></i> Admin Logout</a></li>
+            </ul>
+        </li>
+        <% } else { %>
+        <li><a href="/admin/login"><i class="fas fa-shield-alt"></i> Admin Login</a></li>
+        <% } %>
+    </ul>
+</nav>
+<script>
+(function() {
+    var toggle = document.getElementById('navToggle');
+    var menu = document.getElementById('navMenu');
+    function closeMenu() {
+        menu?.classList.remove('active');
+        document.body.classList.remove('nav-open');
+        var icon = toggle?.querySelector('i');
+        if (icon) { icon.className = 'fas fa-bars'; }
+    }
+    toggle?.addEventListener('click', function() {
+        menu?.classList.toggle('active');
+        document.body.classList.toggle('nav-open');
+        var icon = this.querySelector('i');
+        if (icon) icon.className = menu?.classList.contains('active') ? 'fas fa-times' : 'fas fa-bars';
+    });
+    menu?.querySelectorAll('a:not(.dropdown > a)').forEach(function(a) {
+        a.addEventListener('click', closeMenu);
+    });
+    document.querySelectorAll('.dropdown > a').forEach(function(a) {
+        a.addEventListener('click', function(e) {
+            if (window.innerWidth <= 768) {
+                e.preventDefault();
+                a.parentElement.classList.toggle('active');
+            }
+        });
+    });
+})();
+</script>

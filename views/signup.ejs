@@ -1,0 +1,368 @@
+<%- include('partials/header') %>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<div class="hero">
+    <h1><i class="fas fa-user-plus"></i> Join Our Community</h1>
+    <p>Create your account and start exploring events</p>
+</div>
+
+<div class="container">
+    <div class="form-container fade-in">
+        <h2><i class="fas fa-user-circle"></i> Sign Up</h2>
+        <% if (typeof error !== 'undefined' && error) { %>
+        <p class="error-msg" style="background: rgba(255, 79, 79, 0.2); padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border-left: 4px solid #ff4f4f; color: #ffcece;"><i class="fas fa-exclamation-circle"></i> <%= error %></p>
+        <% } %>
+        
+        <form action="/signup" method="POST" enctype="multipart/form-data" class="auth-form">
+            <div class="input-group">
+                <label for="name"><i class="fas fa-user"></i> Full Name</label>
+                <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="email"><i class="fas fa-envelope"></i> Email Address</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="password"><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="password" name="password" placeholder="Create a strong password" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="profilePic"><i class="fas fa-camera"></i> Profile Picture (Optional)</label>
+                <input type="file" id="profilePic" name="profilePic" accept="image/*" style="padding: 0.8rem 1rem 0.8rem 3rem;">
+            </div>
+            
+            <div class="form-options">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="terms" required>
+                    <span class="checkmark"></span>
+                    I agree to the Terms & Conditions
+                </label>
+            </div>
+            
+            <button type="submit" class="btn">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+            
+            <div class="divider">
+                <span>OR</span>
+            </div>
+
+            <div id="g_id_onload"
+                 data-client_id="<%= GOOGLE_CLIENT_ID %>"
+                 data-context="signup"
+                 data-ux_mode="popup"
+                 data-callback="handleCredentialResponse"
+                 data-auto_prompt="false">
+            </div>
+
+            <div class="g_id_signin"
+                 data-type="standard"
+                 data-shape="rectangular"
+                 data-theme="outline"
+                 data-text="signup_with"
+                 data-size="large"
+                 data-logo_alignment="left"
+                 style="display: flex; justify-content: center; margin-top: 1rem;">
+            </div>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Already have an account? <a href="/login" class="auth-link">Login</a></p>
+        </div>
+    </div>
+    
+    <div class="auth-features">
+        <div class="feature-card fade-in">
+            <i class="fas fa-gift"></i>
+            <h3>Exclusive Access</h3>
+            <p>Get early access to premium events and workshops</p>
+        </div>
+        <div class="feature-card fade-in">
+            <i class="fas fa-bell"></i>
+            <h3>Stay Updated</h3>
+            <p>Receive notifications about upcoming events</p>
+        </div>
+        <div class="feature-card fade-in">
+            <i class="fas fa-users"></i>
+            <h3>Join Community</h3>
+            <p>Connect with thousands of students</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add floating labels effect
+    const inputs = document.querySelectorAll('input');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('focused');
+        });
+        
+        input.addEventListener('blur', function() {
+            if (!this.value) {
+                this.parentElement.classList.remove('focused');
+            }
+        });
+    });
+    
+    // Form submission animation
+    document.querySelector('.auth-form').addEventListener('submit', function(e) {
+        const button = this.querySelector('button[type="submit"]');
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
+        button.disabled = true;
+    });
+
+    function handleCredentialResponse(response) {
+        fetch('/auth/google', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ credential: response.credential })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = '/';
+            } else {
+                alert('Google login failed: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(err => {
+            console.error('Error during Google login:', err);
+            alert('An error occurred during Google login.');
+        });
+    }
+    
+    // Password strength indicator
+    const passwordInput = document.getElementById('password');
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+        let strength = 0;
+        
+        if (password.length >= 8) strength++;
+        if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+        if (password.match(/[0-9]/)) strength++;
+        if (password.match(/[^a-zA-Z0-9]/)) strength++;
+        
+        // Update password strength indicator (you can add visual feedback here)
+    });
+</script>
+
+<style>
+.auth-form {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 1.5rem 0;
+    color: rgba(255, 255, 255, 0.5);
+}
+.divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+.divider span {
+    padding: 0 10px;
+    font-size: 0.9rem;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.input-group label i {
+    margin-right: 0.5rem;
+    color: #4facfe;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 1rem 1rem 1rem 3rem;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.input-group input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: #4facfe;
+    background: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 20px rgba(79, 172, 254, 0.3);
+    transform: translateY(-2px);
+}
+
+.input-group {
+    position: relative;
+}
+
+.input-group::before {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 3.2rem;
+    color: #4facfe;
+    z-index: 1;
+}
+
+.input-group:nth-child(1)::before {
+    content: '\f007';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+}
+
+.input-group:nth-child(2)::before {
+    content: '\f0e0';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+}
+
+.input-group:nth-child(3)::before {
+    content: '\f023';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+}
+
+.input-group:nth-child(4)::before {
+    content: '\f030';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+}
+
+.form-options {
+    margin: 1.5rem 0;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    cursor: pointer;
+    line-height: 1.4;
+}
+
+.checkbox-label input[type="checkbox"] {
+    display: none;
+}
+
+.checkmark {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 5px;
+    margin-right: 0.5rem;
+    position: relative;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkmark {
+    background: var(--accent-gradient);
+    border-color: transparent;
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkmark::after {
+    content: '\f00c';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    color: white;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.8rem;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.auth-footer p {
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.auth-link {
+    color: #4facfe;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.auth-link:hover {
+    color: #00f2fe;
+    text-decoration: underline;
+}
+
+.auth-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+}
+
+.auth-features .feature-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    padding: 2rem;
+    border-radius: 20px;
+    text-align: center;
+    color: var(--text-primary);
+}
+
+.auth-features .feature-card i {
+    font-size: 2.5rem;
+    color: #4facfe;
+    margin-bottom: 1rem;
+}
+
+.auth-features .feature-card h3 {
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+}
+
+.auth-features .feature-card p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .auth-features {
+        grid-template-columns: 1fr;
+    }
+    
+    .checkbox-label {
+        font-size: 0.8rem;
+    }
+}
+</style>
+
+<%- include('partials/footer') %>

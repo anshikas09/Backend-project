@@ -1,0 +1,77 @@
+<%- include('partials/header') %>
+
+<div class="hero">
+    <h1><i class="fas fa-edit"></i> Edit Event</h1>
+    <p>Update event details</p>
+</div>
+
+<div class="container">
+    <div class="form-container fade-in">
+        <h2><i class="fas fa-calendar-plus"></i> Edit Event</h2>
+        <form action="/edit-event/<%= event.id %>" method="POST" class="event-form">
+            <div class="input-group">
+                <label for="name"><i class="fas fa-heading"></i> Event Title</label>
+                <input type="text" id="name" name="name" value="<%= event.name %>" required>
+            </div>
+            <div class="input-group">
+                <label for="date"><i class="fas fa-calendar"></i> Event Date</label>
+                <input type="date" id="date" name="date" value="<%= event.date %>" required>
+            </div>
+            <div class="input-group">
+                <label for="venue"><i class="fas fa-map-marker-alt"></i> Venue</label>
+                <input type="text" id="venue" name="venue" value="<%= event.venue %>" required>
+            </div>
+            <div class="input-group">
+                <label for="time"><i class="fas fa-clock"></i> Time</label>
+                <input type="time" id="time" name="time" value="<%= event.time || '' %>">
+            </div>
+            <div class="input-group">
+                <label for="description"><i class="fas fa-align-left"></i> Description</label>
+                <textarea id="description" name="description" rows="4"><%= event.description || '' %></textarea>
+            </div>
+            <div class="input-group">
+                <label for="capacity"><i class="fas fa-users"></i> Max Capacity</label>
+                <input type="number" id="capacity" name="capacity" value="<%= event.capacity || '' %>" min="1">
+            </div>
+            <div class="input-group">
+                <label for="category"><i class="fas fa-tag"></i> Category</label>
+                <select id="category" name="category" class="select-input">
+                    <option value="">Select a category</option>
+                    <option value="academic" <%= event.category === 'academic' ? 'selected' : '' %>>Academic</option>
+                    <option value="sports" <%= event.category === 'sports' ? 'selected' : '' %>>Sports</option>
+                    <option value="cultural" <%= event.category === 'cultural' ? 'selected' : '' %>>Cultural</option>
+                    <option value="technical" <%= event.category === 'technical' ? 'selected' : '' %>>Technical</option>
+                    <option value="workshop" <%= event.category === 'workshop' ? 'selected' : '' %>>Workshop</option>
+                    <option value="social" <%= event.category === 'social' ? 'selected' : '' %>>Social</option>
+                    <option value="other" <%= event.category === 'other' ? 'selected' : '' %>>Other</option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn"><i class="fas fa-save"></i> Save Changes</button>
+                <a href="/admin" class="btn btn-secondary"><i class="fas fa-times"></i> Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const dateInput = document.getElementById('date');
+    dateInput.min = new Date().toISOString().split('T')[0];
+</script>
+
+<style>
+.event-form { max-width: 600px; margin: 0 auto; }
+.input-group { margin-bottom: 1.5rem; }
+.input-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+.input-group input, .input-group textarea, .input-group select {
+    width: 100%; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px;
+}
+.form-actions { display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+.btn-secondary { background: #6c757d; color: white; text-decoration: none; padding: 0.75rem 1.5rem; border-radius: 8px; display: inline-block; }
+@media (max-width: 576px) {
+    .form-actions { flex-direction: column; }
+    .form-actions .btn, .form-actions a { width: 100%; text-align: center; }
+}
+</style>
+
+<%- include('partials/footer') %>

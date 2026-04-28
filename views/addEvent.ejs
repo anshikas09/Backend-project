@@ -1,0 +1,355 @@
+<%- include('partials/header') %>
+
+<div class="hero">
+    <h1><i class="fas fa-plus-circle"></i> Create New Event</h1>
+    <p>Organize an amazing experience for everyone</p>
+</div>
+
+<div class="container">
+    <div class="form-container fade-in">
+        <h2><i class="fas fa-calendar-plus"></i> Event Details</h2>
+        
+        <form action="/add-event" method="POST" class="event-form">
+            <div class="input-group">
+                <label for="name"><i class="fas fa-heading"></i> Event Title</label>
+                <input type="text" id="name" name="name" placeholder="Enter an engaging event title" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="date"><i class="fas fa-calendar"></i> Event Date</label>
+                <input type="date" id="date" name="date" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="venue"><i class="fas fa-map-marker-alt"></i> Venue</label>
+                <input type="text" id="venue" name="venue" placeholder="Where will the event take place?" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="time"><i class="fas fa-clock"></i> Time</label>
+                <input type="time" id="time" name="time" placeholder="Event start time">
+            </div>
+            
+            <div class="input-group">
+                <label for="description"><i class="fas fa-align-left"></i> Description</label>
+                <textarea id="description" name="description" placeholder="Describe your event and what participants can expect" rows="4"></textarea>
+            </div>
+            
+            <div class="input-group">
+                <label for="capacity"><i class="fas fa-users"></i> Max Capacity</label>
+                <input type="number" id="capacity" name="capacity" placeholder="Maximum number of participants" min="1">
+            </div>
+            
+            <div class="input-group">
+                <label for="category"><i class="fas fa-tag"></i> Category</label>
+                <select id="category" name="category" class="select-input">
+                    <option value="">Select a category</option>
+                    <option value="academic">Academic</option>
+                    <option value="sports">Sports</option>
+                    <option value="cultural">Cultural</option>
+                    <option value="technical">Technical</option>
+                    <option value="workshop">Workshop</option>
+                    <option value="social">Social</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn">
+                    <i class="fas fa-check-circle"></i> Create Event
+                </button>
+                <button type="reset" class="btn btn-secondary">
+                    <i class="fas fa-redo"></i> Reset Form
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="event-tips">
+        <h3><i class="fas fa-lightbulb"></i> Tips for Creating Great Events</h3>
+        <div class="tips-grid">
+            <div class="tip-card fade-in">
+                <i class="fas fa-bullhorn"></i>
+                <h4>Catchy Title</h4>
+                <p>Make your event title engaging and descriptive</p>
+            </div>
+            <div class="tip-card fade-in">
+                <i class="fas fa-info-circle"></i>
+                <h4>Clear Details</h4>
+                <p>Provide all necessary information participants need</p>
+            </div>
+            <div class="tip-card fade-in">
+                <i class="fas fa-image"></i>
+                <h4>Visual Appeal</h4>
+                <p>Choose venues that are attractive and accessible</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set minimum date to today
+    const dateInput = document.getElementById('date');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+    
+    // Form submission animation
+    document.querySelector('.event-form').addEventListener('submit', function(e) {
+        const button = this.querySelector('button[type="submit"]');
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Event...';
+        button.disabled = true;
+    });
+    
+    // Add floating labels effect
+    const inputs = document.querySelectorAll('input, textarea, select');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('focused');
+        });
+        
+        input.addEventListener('blur', function() {
+            if (!this.value) {
+                this.parentElement.classList.remove('focused');
+            }
+        });
+    });
+    
+    // Character counter for description
+    const textarea = document.getElementById('description');
+    const maxLength = 500;
+    
+    textarea.addEventListener('input', function() {
+        const remaining = maxLength - this.value.length;
+        if (remaining < 50) {
+            this.style.borderColor = '#f5576c';
+        } else {
+            this.style.borderColor = '';
+        }
+    });
+</script>
+
+<style>
+.event-form {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(black);
+    font-size: 0.9rem;
+}
+
+.input-group label i {
+    margin-right: 0.5rem;
+    color: #4facfe;
+}
+
+.input-group input,
+.input-group textarea,
+.input-group select {
+    width: 100%;
+    padding: 1rem 1rem 1rem 3rem;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 15px;
+    /* background: rgba(255, 255, 255, 0.1); */
+    color: var(--text-primary);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    color: black;
+
+}
+
+.input-group textarea {
+    padding: 1rem;
+    resize: vertical;
+    min-height: 100px;
+}
+
+.input-group select {
+    padding: 1rem;
+    cursor: pointer;
+}
+
+.input-group input::placeholder,
+.input-group textarea::placeholder {
+    color: black;
+}
+
+.input-group input:focus,
+.input-group textarea:focus,
+.input-group select:focus {
+    outline: none;
+    border-color: #4facfe;
+    /* background: black; */
+    box-shadow: 0 0 20px rgba(79, 172, 254, 0.3);
+    transform: translateY(-2px);
+}
+
+.input-group {
+    position: relative;
+}
+
+.input-group::before {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 3.2rem;
+    color: #4facfe;
+    z-index: 1;
+}
+
+.input-group:nth-child(1)::before {
+    content: '\f1dc';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+}
+
+.input-group:nth-child(2)::before {
+    content: '\f073';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+}
+
+.input-group:nth-child(3)::before {
+    content: '\f3c5';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+}
+
+.input-group:nth-child(4)::before {
+    content: '\f017';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+}
+
+.input-group:nth-child(5)::before {
+    display: none;
+}
+
+.input-group:nth-child(6)::before {
+    content: '\f0c0';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+}
+
+.input-group:nth-child(7)::before {
+    content: '\f02b';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+}
+
+.select-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.5rem;
+    padding-right: 3rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-secondary {
+    background: var(--secondary-gradient);
+}
+
+.btn-secondary:hover {
+    box-shadow: 0 10px 25px rgba(240, 147, 251, 0.4);
+}
+
+.event-tips {
+    margin-top: 4rem;
+    text-align: center;
+}
+
+.event-tips h3 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.tip-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    padding: 2rem;
+    border-radius: 20px;
+    text-align: center;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+}
+
+.tip-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.tip-card i {
+    font-size: 2.5rem;
+    color: #4facfe;
+    margin-bottom: 1rem;
+}
+
+.tip-card h4 {
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+}
+
+.tip-card p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .form-actions .btn {
+        width: 100%;
+    }
+    
+    .tips-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .input-group input,
+    .input-group select,
+    .input-group textarea {
+        padding-left: 1rem;
+    }
+    
+    .input-group::before {
+        display: none;
+    }
+}
+</style>
+
+<%- include('partials/footer') %>

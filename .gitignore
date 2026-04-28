@@ -1,0 +1,7 @@
+node_modules/
+.env
+data/
+events.json
+messages.json
+registrations.json
+users.json

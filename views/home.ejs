@@ -1,0 +1,420 @@
+<%- include('partials/header') %>
+
+<div class="hero">
+    <h1><i class="fas fa-graduation-cap"></i> College Event Management</h1>
+    <p>Discover • Register • Participate • Excel</p>
+</div>
+
+<div class="container">
+    <% if(typeof username !== 'undefined'){ %>
+        <div class="welcome-section fade-in">
+            <h2><i class="fas fa-hand-wave"></i> Welcome back, <%= username %>!</h2>
+            <p>Ready to explore amazing events?</p>
+        </div>
+    <% } else { %>
+        <div class="welcome-section fade-in">
+            <h2><i class="fas fa-rocket"></i> Welcome to College Event Portal</h2>
+            <p>Your gateway to amazing campus experiences</p>
+        </div>
+    <% } %>
+
+    <% if(typeof events !== 'undefined' && events.length > 0){ %>
+        <div class="events-section">
+            <h2 class="section-title"><i class="fas fa-calendar-star"></i> Upcoming Events</h2>
+            <div class="events-grid">
+                <% events.forEach((event, index) => { %>
+                    <div class="event-card fade-in" style="animation-delay: <%= index * 0.1 %>s">
+                        <div class="event-header">
+                            <h3><i class="fas fa-star"></i> <%= event.name %></h3>
+                            <div class="event-date">
+                                <i class="fas fa-calendar"></i>
+                                <%= event.date %>
+                            </div>
+                        </div>
+                        <div class="event-details">
+                            <p><i class="fas fa-map-marker-alt"></i> <strong>Venue:</strong> <%= event.venue %></p>
+                        </div>
+                        <div class="event-actions">
+                            <button class="btn register-btn" onclick="openRegistrationModal('<%= event.name %>')">
+                                <i class="fas fa-user-plus"></i> Register Now
+                            </button>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="no-events">
+            <div class="card">
+                <h3><i class="fas fa-calendar-times"></i> No Events Yet</h3>
+                <p>Stay tuned! Amazing events are coming soon.</p>
+                <a href="/add-event" class="btn">
+                    <i class="fas fa-plus-circle"></i> Suggest an Event
+                </a>
+            </div>
+        </div>
+    <% } %>
+
+    <div class="features-section">
+        <h2 class="section-title"><i class="fas fa-sparkles"></i> Why Join Our Events?</h2>
+        <div class="features-grid">
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Network</h3>
+                <p>Connect with fellow students and build lasting relationships</p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <h3>Compete</h3>
+                <p>Showcase your skills and win exciting prizes</p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <h3>Learn</h3>
+                <p>Gain knowledge and experience from industry experts</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', function() {
+        const navbar = document.getElementById('navbar');
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+    });
+
+    // Show toast for successful registration
+    const params = new URLSearchParams(window.location.search);
+    if(params.get("success")){
+        showToast("Registered Successfully ");
+        // Clean the URL
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    // Add hover effects to event cards
+    document.querySelectorAll('.event-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-15px) rotateX(5deg) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) rotateX(0) scale(1)';
+        });
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    });
+
+    // Registration Modal Functions - only allow when logged in
+    function openRegistrationModal(eventName) {
+        <% if (typeof username === 'undefined') { %>
+        window.location.href = '/login?msg=' + encodeURIComponent('Please login to register for events');
+        return;
+        <% } %>
+        document.getElementById('eventName').value = eventName;
+        document.getElementById('registrationModal').style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeRegistrationModal() {
+        document.getElementById('registrationModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+        document.getElementById('registrationForm').reset();
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('registrationModal');
+        if (event.target == modal) {
+            closeRegistrationModal();
+        }
+    }
+    
+    // Form submission animation
+    document.getElementById('registrationForm').addEventListener('submit', function(e) {
+        const button = this.querySelector('button[type="submit"]');
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        button.disabled = true;
+    });
+</script>
+
+<!-- Registration Modal -->
+<div id="registrationModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-user-plus"></i> Event Registration</h2>
+            <span class="close" onclick="closeRegistrationModal()">&times;</span>
+        </div>
+        <form id="registrationForm" action="/register-event" method="POST" style="padding: 2rem;">
+            <input type="hidden" id="eventName" name="eventName">
+            
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="input-group">
+                    <label for="name" style="display: block; margin-bottom: 0.5rem; font-weight: 500;"><i class="fas fa-user"></i> Full Name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter your full name" required style="width: 100%; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px;">
+                </div>
+                
+                <div class="input-group">
+                    <label for="email" style="display: block; margin-bottom: 0.5rem; font-weight: 500;"><i class="fas fa-envelope"></i> Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="your.email@example.com" required style="width: 100%; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px;">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="input-group">
+                    <label for="phone"><i class="fas fa-phone"></i> Phone Number</label>
+                    <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="department"><i class="fas fa-graduation-cap"></i> Department</label>
+                    <select id="department" name="department" required>
+                        <option value="">Select Department</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Business">Business</option>
+                        <option value="Arts">Arts</option>
+                        <option value="Science">Science</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="message"><i class="fas fa-comment"></i> Additional Message (Optional)</label>
+                <textarea id="message" name="message" placeholder="Any special requirements or questions..." rows="3"></textarea>
+            </div>
+            
+            <div class="form-options">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="terms" required>
+                    <span class="checkmark"></span>
+                    I agree to the terms and conditions
+                </label>
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeRegistrationModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="submit" class="btn">
+                    <i class="fas fa-check"></i> Complete Registration
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.event-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid rgba(102, 126, 234, 0.2);
+    color: black;
+}
+
+.event-date {
+    background: var(--accent-gradient);
+    color: black;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.event-details {
+    margin: 1rem 0;
+}
+
+.event-details h3{
+    color: black;
+}
+.event-details p {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+    color: #666;
+}
+
+.event-actions {
+    margin-top: 1.5rem;
+    text-align: right;
+}
+
+.register-form {
+    display: inline-block;
+}
+
+.welcome-section {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 2rem;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+}
+
+.welcome-section h2 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.no-events {
+    text-align: center;
+    margin: 3rem 0;
+}
+
+.features-section {
+    margin-top: 4rem;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.feature-card {
+    background: var(--card-bg);
+    padding: 2rem;
+    border-radius: 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.feature-icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 1rem;
+    background: var(--accent-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.feature-card h3 {
+    color: #667eea;
+    margin-bottom: 1rem;
+}
+
+.feature-card p {
+    color: #666;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .events-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .event-card {
+        padding: 1.5rem;
+    }
+    
+    .event-header {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: flex-start;
+    }
+    
+    .event-date {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.75rem;
+    }
+    
+    .event-actions {
+        width: 100%;
+    }
+    
+    .register-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .welcome-section h2 {
+        font-size: 1.5rem;
+    }
+    
+    .section-title {
+        font-size: 1.5rem;
+    }
+    
+    .features-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .feature-card {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .welcome-section {
+        padding: 1.5rem 1rem;
+    }
+    
+    .section-title {
+        font-size: 1.35rem;
+    }
+}
+</style>
+
+<%- include('partials/footer') %>
