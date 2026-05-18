@@ -5,3 +5,7 @@ events.json
 messages.json
 registrations.json
 users.json
+public/uploads/images/*
+!public/uploads/images/.keep
+public/uploads/videos/*
+!public/uploads/videos/.keep

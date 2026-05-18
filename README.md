@@ -1,5 +1,4 @@
 # College Event Management App
-
 A comprehensive College Event Management application built with **Node.js, Express, MongoDB, and EJS**. This platform allows students to register for events securely, while providing an admin dashboard to manage events, track registrations, and handle contact messages.
 
 ## ✨ Features

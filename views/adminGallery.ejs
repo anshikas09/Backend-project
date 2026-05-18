@@ -1,0 +1,120 @@
+<%- include('partials/header') %>
+
+<div class="hero">
+    <h1><i class="fas fa-photo-video"></i> Manage Gallery</h1>
+    <p>Upload and manage photos and videos for the events</p>
+</div>
+
+<div class="container" style="margin-top: 2rem;">
+
+    <!-- Alerts -->
+    <% if(typeof req !== 'undefined' && req.query.success) { %>
+        <div class="alert alert-success" style="background: rgba(40, 167, 69, 0.2); border: 1px solid #28a745; color: #28a745; padding: 1rem; border-radius: 10px; margin-bottom: 2rem;">
+            <%= req.query.success %>
+        </div>
+    <% } %>
+    <% if(typeof req !== 'undefined' && req.query.error) { %>
+        <div class="alert alert-danger" style="background: rgba(220, 53, 69, 0.2); border: 1px solid #dc3545; color: #dc3545; padding: 1rem; border-radius: 10px; margin-bottom: 2rem;">
+            <%= req.query.error %>
+        </div>
+    <% } %>
+
+    <!-- Upload Form -->
+    <div class="auth-container fade-in" style="max-width: 600px; margin: 0 auto 3rem auto;">
+        <h2 style="margin-bottom: 1.5rem;"><i class="fas fa-cloud-upload-alt"></i> Upload New Media</h2>
+        <form action="/admin/gallery/upload" method="POST" enctype="multipart/form-data">
+            
+            <div class="form-group">
+                <label for="mediaType">Media Type <span style="color:red">*</span></label>
+                <select name="mediaType" id="mediaType" required onchange="updateFileAccept()">
+                    <option value="image">Photo (Image)</option>
+                    <option value="video">Video</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="title">Title <span style="color:red">*</span></label>
+                <input type="text" id="title" name="title" required placeholder="Event Name or Media Title">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="3" placeholder="Brief description (optional)"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="mediaFile">Select File <span style="color:red">*</span></label>
+                <input type="file" id="mediaFile" name="mediaFile" required accept="image/jpeg, image/png, image/webp">
+                <small id="fileHint" style="display:block; margin-top:0.5rem; color:var(--text-secondary);">Allowed: jpg, jpeg, png, webp (Max 50MB)</small>
+            </div>
+
+            <button type="submit" class="btn btn-full">Upload Media</button>
+        </form>
+    </div>
+
+    <!-- Existing Media Management -->
+    <h2 class="section-title"><i class="fas fa-images"></i> Existing Media</h2>
+    
+    <% if(typeof mediaList !== 'undefined' && mediaList.length > 0) { %>
+        <div class="events-table-wrapper" style="overflow-x: auto;">
+            <table class="events-table" style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Media</th>
+                        <th>Title & Type</th>
+                        <th>Date Uploaded</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% mediaList.forEach(media => { %>
+                    <tr>
+                        <td style="width: 120px;">
+                            <% if (media.mediaType === 'image') { %>
+                                <img src="<%= media.fileUrl %>" alt="<%= media.title %>" style="width: 100px; height: 70px; object-fit: cover; border-radius: 5px;">
+                            <% } else { %>
+                                <div style="width: 100px; height: 70px; background:#000; border-radius:5px; display:flex; align-items:center; justify-content:center; color:#fff;">
+                                    <i class="fas fa-video"></i>
+                                </div>
+                            <% } %>
+                        </td>
+                        <td>
+                            <strong><%= media.title %></strong><br>
+                            <span style="background: <%= media.mediaType === 'image' ? '#4facfe' : '#e12b7a' %>; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; color: white;">
+                                <%= media.mediaType %>
+                            </span>
+                        </td>
+                        <td><%= new Date(media.createdAt).toLocaleDateString() %></td>
+                        <td class="actions-cell">
+                            <form action="/admin/gallery/delete/<%= media._id %>" method="POST" onsubmit="return confirm('Delete this media completely? This action cannot be undone.');">
+                                <button type="submit" class="btn btn-small btn-delete"><i class="fas fa-trash"></i> Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    <% } else { %>
+        <div class="empty-state">
+            <p>No media found. Upload something above!</p>
+        </div>
+    <% } %>
+
+</div>
+
+<script>
+function updateFileAccept() {
+    const type = document.getElementById('mediaType').value;
+    const fileInput = document.getElementById('mediaFile');
+    const fileHint = document.getElementById('fileHint');
+
+    if (type === 'image') {
+        fileInput.accept = 'image/jpeg, image/png, image/webp';
+        fileHint.textContent = 'Allowed: jpg, jpeg, png, webp (Max 50MB)';
+    } else {
+        fileInput.accept = 'video/mp4, video/quicktime, video/x-msvideo';
+        fileHint.textContent = 'Allowed: mp4, mov, avi (Max 50MB)';
+    }
+}
+</script>

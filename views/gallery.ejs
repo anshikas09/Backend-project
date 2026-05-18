@@ -1,0 +1,123 @@
+<%- include('partials/header') %>
+
+<div class="hero">
+    <h1><i class="fas fa-images"></i> Event Gallery</h1>
+    <p>Relive the best moments from our college events!</p>
+</div>
+
+<div class="container" style="margin-top: 2rem;">
+    <!-- Gallery Tabs -->
+    <div class="gallery-tabs" style="display: flex; gap: 1rem; margin-bottom: 2rem; justify-content: center;">
+        <button class="btn active" id="tab-photos" onclick="showTab('photos')"><i class="fas fa-camera"></i> Photos</button>
+        <button class="btn btn-secondary" id="tab-videos" onclick="showTab('videos')"><i class="fas fa-video"></i> Videos</button>
+    </div>
+
+    <!-- Photos Section -->
+    <div id="photos-section" class="gallery-section">
+        <% if(typeof photos !== 'undefined' && photos.length > 0) { %>
+            <div class="media-grid">
+                <% photos.forEach(photo => { %>
+                    <div class="media-card fade-in">
+                        <img src="<%= photo.fileUrl %>" alt="<%= photo.title %>" class="media-image" loading="lazy">
+                        <div class="media-info">
+                            <h3><%= photo.title %></h3>
+                            <% if (photo.description) { %><p><%= photo.description %></p><% } %>
+                            <small><%= new Date(photo.createdAt).toLocaleDateString() %></small>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="empty-state">
+                <i class="fas fa-images empty-icon"></i>
+                <h3>No Photos Yet</h3>
+                <p>Check back later for event highlights!</p>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Videos Section -->
+    <div id="videos-section" class="gallery-section" style="display: none;">
+        <% if(typeof videos !== 'undefined' && videos.length > 0) { %>
+            <div class="media-grid">
+                <% videos.forEach(video => { %>
+                    <div class="media-card fade-in">
+                        <video controls class="media-video" preload="none">
+                            <source src="<%= video.fileUrl %>" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                        <div class="media-info">
+                            <h3><%= video.title %></h3>
+                            <% if (video.description) { %><p><%= video.description %></p><% } %>
+                            <small><%= new Date(video.createdAt).toLocaleDateString() %></small>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="empty-state">
+                <i class="fas fa-video empty-icon"></i>
+                <h3>No Videos Yet</h3>
+                <p>Check back later for event videos!</p>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<style>
+.media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+}
+.media-card {
+    background: var(--card-bg);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.media-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+.media-image {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    display: block;
+}
+.media-video {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    display: block;
+    background: #000;
+}
+.media-info {
+    padding: 1.5rem;
+}
+.media-info h3 {
+    margin: 0 0 0.5rem 0;
+    color: #4facfe;
+}
+.media-info p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin: 0 0 0.5rem 0;
+}
+.media-info small {
+    color: #888;
+}
+</style>
+
+<script>
+function showTab(tabName) {
+    document.getElementById('photos-section').style.display = tabName === 'photos' ? 'block' : 'none';
+    document.getElementById('videos-section').style.display = tabName === 'videos' ? 'block' : 'none';
+    
+    document.getElementById('tab-photos').className = tabName === 'photos' ? 'btn active' : 'btn btn-secondary';
+    document.getElementById('tab-videos').className = tabName === 'videos' ? 'btn active' : 'btn btn-secondary';
+}
+</script>
